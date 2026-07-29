@@ -1,0 +1,1 @@
+# SpartaCh6
