@@ -4,6 +4,7 @@
 #include "CXPlayerController.h"
 
 #include "ChatX.h"
+#include "EngineUtils.h"
 #include "UI/CXChatInput.h"
 
 void ACXPlayerController::BeginPlay()
@@ -31,7 +32,12 @@ void ACXPlayerController::BeginPlay()
 void ACXPlayerController::SetChatMessageString(const FString& InChatMessageString)
 {
 	ChatMessageString = InChatMessageString;
-	PrintChatMessageString(ChatMessageString);
+	//PrintChatMessageString(InChatMessageString);
+	
+	if (IsLocalController() == true)
+	{
+		ServerRPCPrintChatMessageString(InChatMessageString);		
+	}
 }
 
 void ACXPlayerController::PrintChatMessageString(const FString& InChatMessageString)
@@ -41,4 +47,21 @@ void ACXPlayerController::PrintChatMessageString(const FString& InChatMessageStr
 	//ChatXFunctionLibrary::MyPrintString(this, CombinedMessageString, 10.f);
 
 	ChatXFunctionLibrary::MyPrintString(this, InChatMessageString, 10.f);
+}
+
+void ACXPlayerController::ServerRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
+{
+	for (TActorIterator<ACXPlayerController> It(GetWorld()); It; ++It)
+	{
+		ACXPlayerController* CXPlayerController = *It;
+		if (IsValid(CXPlayerController) == true)
+		{
+			CXPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
+		}
+	}
+}
+
+void ACXPlayerController::ClientRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
+{
+	PrintChatMessageString(InChatMessageString);
 }
