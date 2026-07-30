@@ -9,7 +9,7 @@ class ChatXFunctionLibrary
 public:
 	static void MyPrintString(const AActor* InWorldContextActor, const FString& InString, float InTimeToDisplay = 1.f, FColor InColor = FColor::Cyan)
 	{
-		if (IsValid(GEngine) == true && IsValid(InWorldContextActor) == true)
+		if (IsValid(GEngine) && IsValid(InWorldContextActor))
 		{
 			if (InWorldContextActor->GetNetMode() == NM_Client || InWorldContextActor->GetNetMode() == NM_ListenServer)
 			{
@@ -26,7 +26,7 @@ public:
 	{
 		FString NetModeString = TEXT("None");
 
-		if (IsValid(InWorldContextActor) == true)
+		if (IsValid(InWorldContextActor))
 		{
 			ENetMode NetMode = InWorldContextActor->GetNetMode();
 			if (NetMode == NM_Client)
@@ -53,7 +53,7 @@ public:
 	{
 		FString RoleString = TEXT("None");
 
-		if (IsValid(InActor) == true)
+		if (IsValid(InActor))
 		{
 			FString LocalRoleString = UEnum::GetValueAsString(TEXT("Engine.ENetRole"), InActor->GetLocalRole());
 			FString RemoteRoleString = UEnum::GetValueAsString(TEXT("Engine.ENetRole"), InActor->GetRemoteRole());

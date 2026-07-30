@@ -28,7 +28,17 @@ FString ACBPlayerState::GetPlayerInfoString()
 	return PlayerInfoString;
 }
 
-bool ACBPlayerState::IsGuessNumber()
+bool ACBPlayerState::CanGuess()
 {
 	return CurrentGuessCount < MaxGuessCount;
+}
+
+void ACBPlayerState::IncreaseGuessCount()
+{
+	CurrentGuessCount++;
+}
+
+void ACBPlayerState::ResetGuessCount()
+{
+	CurrentGuessCount = 0;
 }

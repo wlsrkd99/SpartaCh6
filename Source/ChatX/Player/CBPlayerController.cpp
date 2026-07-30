@@ -3,12 +3,11 @@
 
 #include "CBPlayerController.h"
 
+#include "Blueprint/UserWidget.h"
 #include "ChatX.h"
 #include "Game/CBGameModeBase.h"
 #include "Game/CBPlayerState.h"
 #include "Kismet/GameplayStatics.h"
-#include "Net/UnrealNetwork.h"
-#include "UI/CBChatInput.h"
 
 ACBPlayerController::ACBPlayerController()
 {
@@ -19,7 +18,7 @@ void ACBPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	if (IsLocalController() == false)
+	if (!IsLocalController())
 	{
 		return;
 	}
@@ -27,42 +26,26 @@ void ACBPlayerController::BeginPlay()
 	FInputModeUIOnly InputModeUIOnly;
 	SetInputMode(InputModeUIOnly);
 
-	if (IsValid(ChatInputWidgetClass) == true)
+	if (IsValid(HUDWidgetClass))
 	{
-		ChatInputWidgetInstance = CreateWidget<UCBChatInput>(this, ChatInputWidgetClass);
-		if (IsValid(ChatInputWidgetInstance) == true)
+		HUDWidgetInstance = CreateWidget<UUserWidget>(this, HUDWidgetClass);
+		if (IsValid(HUDWidgetInstance))
 		{
-			ChatInputWidgetInstance->AddToViewport();
+			HUDWidgetInstance->AddToViewport();
 		}
 	}
-	
-	if (IsValid(NotificationTextWidgetClass) == true)
-	{
-		NotificationTextWidgetInstance = CreateWidget<UUserWidget>(this, NotificationTextWidgetClass);
-		if (IsValid(NotificationTextWidgetInstance) == true)
-		{
-			NotificationTextWidgetInstance->AddToViewport();
-		}
-	}
-}
-
-void ACBPlayerController::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	DOREPLIFETIME(ThisClass, NotificationText);
 }
 
 void ACBPlayerController::SetChatMessageString(const FString& InChatMessageString)
 {
 	ChatMessageString = InChatMessageString;
 	
-	if (IsLocalController() == true)
+	if (IsLocalController())
 	{
 		ACBPlayerState* CBPS = GetPlayerState<ACBPlayerState>();
-		if (IsValid(CBPS) == true)
+		if (IsValid(CBPS))
 		{
-			if (CBPS->IsGuessNumber() == true)
+			if (CBPS->CanGuess())
 			{
 				FString CombinedMessageString = CBPS->GetPlayerInfoString() + TEXT(": ") + InChatMessageString;
 				ServerRPCPrintChatMessageString(CombinedMessageString);
@@ -81,13 +64,18 @@ void ACBPlayerController::PrintChatMessageString(const FString& InChatMessageStr
 	ChatXFunctionLibrary::MyPrintString(this, InChatMessageString, 10.f);
 }
 
+const FText& ACBPlayerController::GetNotificationMessage() const
+{
+	return NotificationMessage;
+}
+
 void ACBPlayerController::ServerRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
 {
 	AGameModeBase* GM = UGameplayStatics::GetGameMode(this);
-	if (IsValid(GM) == true)
+	if (IsValid(GM))
 	{
 		ACBGameModeBase* CBGM = Cast<ACBGameModeBase>(GM);
-		if (IsValid(CBGM) == true)
+		if (IsValid(CBGM))
 		{
 			CBGM->PrintChatMessageString(this, InChatMessageString);
 		}
@@ -97,4 +85,15 @@ void ACBPlayerController::ServerRPCPrintChatMessageString_Implementation(const F
 void ACBPlayerController::ClientRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
 {
 	PrintChatMessageString(InChatMessageString);
+}
+
+void ACBPlayerController::ClientRPCShowResultMessage_Implementation(const FText& InResultMessage)
+{
+	OnResultMessageChanged.Broadcast(InResultMessage);
+}
+
+void ACBPlayerController::ClientRPCShowNotificationMessage_Implementation(const FText& InNotificationMessage)
+{
+	NotificationMessage = InNotificationMessage;
+	OnNotificationMessageChanged.Broadcast(InNotificationMessage);
 }

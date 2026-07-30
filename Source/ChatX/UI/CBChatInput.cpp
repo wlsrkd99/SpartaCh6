@@ -10,7 +10,7 @@ void UCBChatInput::NativeConstruct()
 {
 	Super::NativeConstruct();
 
-	if (EditableText_ChatInput->OnTextCommitted.IsAlreadyBound(this, &ThisClass::OnChatInputTextCommitted) == false)
+	if (!EditableText_ChatInput->OnTextCommitted.IsAlreadyBound(this, &ThisClass::OnChatInputTextCommitted))
 	{
 		EditableText_ChatInput->OnTextCommitted.AddDynamic(this, &ThisClass::OnChatInputTextCommitted);		
 	}	
@@ -20,7 +20,7 @@ void UCBChatInput::NativeDestruct()
 {
 	Super::NativeDestruct();
 
-	if (EditableText_ChatInput->OnTextCommitted.IsAlreadyBound(this, &ThisClass::OnChatInputTextCommitted) == true)
+	if (EditableText_ChatInput->OnTextCommitted.IsAlreadyBound(this, &ThisClass::OnChatInputTextCommitted))
 	{
 		EditableText_ChatInput->OnTextCommitted.RemoveDynamic(this, &ThisClass::OnChatInputTextCommitted);
 	}
@@ -31,10 +31,10 @@ void UCBChatInput::OnChatInputTextCommitted(const FText& Text, ETextCommit::Type
 	if (CommitMethod == ETextCommit::OnEnter)
 	{
 		APlayerController* OwningPlayerController = GetOwningPlayer();
-		if (IsValid(OwningPlayerController) == true)
+		if (IsValid(OwningPlayerController))
 		{
 			ACBPlayerController* OwningCBPlayerController = Cast<ACBPlayerController>(OwningPlayerController);
-			if (IsValid(OwningCBPlayerController) == true)
+			if (IsValid(OwningCBPlayerController))
 			{
 				OwningCBPlayerController->SetChatMessageString(Text.ToString());
 

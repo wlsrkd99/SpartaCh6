@@ -5,8 +5,8 @@
 
 #include "CBGameStateBase.h"
 #include "CBPlayerState.h"
-#include "EngineUtils.h"
 #include "Player/CBPlayerController.h"
+#include "TimerManager.h"
 
 ACBGameModeBase::ACBGameModeBase()
 {
@@ -20,24 +20,28 @@ void ACBGameModeBase::OnPostLogin(AController* NewPlayer)
 	Super::OnPostLogin(NewPlayer);
 
 	ACBPlayerController* CBPlayerController = Cast<ACBPlayerController>(NewPlayer);
-	if (IsValid(CBPlayerController) == true)
+	if (IsValid(CBPlayerController))
 	{
-		CBPlayerController->NotificationText = FText::FromString(TEXT("Connected to the game server."));
 		AllPlayerControllers.Add(CBPlayerController);
 
 		ACBPlayerState* CBPS = CBPlayerController->GetPlayerState<ACBPlayerState>();
-		if (IsValid(CBPS) == false)
+		if (!IsValid(CBPS))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("OnPostLogin failed: %s does not have a CBPlayerState."), *GetNameSafe(CBPlayerController));
 			return;
 		}
 
 		CBPS->PlayerNameString = TEXT("Player") + FString::FromInt(AllPlayerControllers.Num());
+		UpdatePlayerInfoNotification(CBPlayerController);
 
-		ACBGameStateBase* CBGameStateBase =  GetGameState<ACBGameStateBase>();
-		if (IsValid(CBGameStateBase) == true)
+		if (!IsValid(CBGameState))
 		{
-			CBGameStateBase->MulticastRPCBroadcastLoginMessage(CBPS->PlayerNameString);
+			CBGameState = GetGameState<ACBGameStateBase>();
+		}
+
+		if (IsValid(CBGameState))
+		{
+			CBGameState->MulticastRPCBroadcastLoginMessage(CBPS->PlayerNameString);
 		}
 	}
 }
@@ -47,6 +51,16 @@ void ACBGameModeBase::BeginPlay()
 	Super::BeginPlay();
 	
 	SecretNumberString = GenerateSecretNumber();
+	if (HasAuthority())
+	{
+		UE_LOG(LogTemp, Log, TEXT("SecretNumberString: %s"), *SecretNumberString);
+	}
+	CBGameState = GetGameState<ACBGameStateBase>();
+
+	if (IsValid(CBGameState))
+	{
+		CBGameState->SetGameStatus(ECBGameStatus::Playing);
+	}
 }
 
 FString ACBGameModeBase::GenerateSecretNumber()
@@ -82,7 +96,7 @@ bool ACBGameModeBase::HasInvalidCharacter(const FString& InGuessNumberString) co
 {
 	for (TCHAR C : InGuessNumberString)
 	{
-		if (FChar::IsDigit(C) == false || C == '0')
+		if (!FChar::IsDigit(C) || C == '0')
 		{
 			return true;
 		}
@@ -96,7 +110,7 @@ bool ACBGameModeBase::HasDuplicateNumber(const FString& InGuessNumberString) con
 	TSet<TCHAR> UniqueDigits;
 	for (TCHAR C : InGuessNumberString)
 	{
-		if (UniqueDigits.Contains(C) == true)
+		if (UniqueDigits.Contains(C))
 		{
 			return true;
 		}
@@ -109,19 +123,19 @@ bool ACBGameModeBase::HasDuplicateNumber(const FString& InGuessNumberString) con
 
 bool ACBGameModeBase::ValidateGuessNumberString(const FString& InGuessNumberString, FString& OutGuideMessageString) const
 {
-	if (IsLengthValid(InGuessNumberString) == false)
+	if (!IsLengthValid(InGuessNumberString))
 	{
 		OutGuideMessageString = TEXT("세 자리 숫자를 입력해주세요.");
 		return false;
 	}
 
-	if (HasInvalidCharacter(InGuessNumberString) == true)
+	if (HasInvalidCharacter(InGuessNumberString))
 	{
 		OutGuideMessageString = TEXT("1부터 9까지의 숫자만 입력해주세요.");
 		return false;
 	}
 
-	if (HasDuplicateNumber(InGuessNumberString) == true)
+	if (HasDuplicateNumber(InGuessNumberString))
 	{
 		OutGuideMessageString = TEXT("중복되지 않는 숫자를 입력해주세요.");
 		return false;
@@ -165,7 +179,7 @@ void ACBGameModeBase::PrintChatMessageString(ACBPlayerController* InChattingPlay
 {
 	FString GuessNumberString = InChatMessageString;
 	int32 SeparatorIndex = INDEX_NONE;
-	if (InChatMessageString.FindChar(TEXT(':'), SeparatorIndex) == true)
+	if (InChatMessageString.FindChar(TEXT(':'), SeparatorIndex))
 	{
 		GuessNumberString = InChatMessageString.Mid(SeparatorIndex + 1).TrimStartAndEnd();
 	}
@@ -174,56 +188,53 @@ void ACBGameModeBase::PrintChatMessageString(ACBPlayerController* InChattingPlay
 	if (ValidateGuessNumberString(GuessNumberString, GuideMessageString))
 	{
 		FString JudgeResultString = JudgeResult(SecretNumberString, GuessNumberString);
-		
-		IncreaseGuessCount(InChattingPlayerController);
-		
-		for (TActorIterator<ACBPlayerController> It(GetWorld()); It; ++It)
+
+		ACBPlayerState* CBPS = InChattingPlayerController->GetPlayerState<ACBPlayerState>();
+		if (IsValid(CBPS))
 		{
-			ACBPlayerController* CBPlayerController = *It;
-			if (IsValid(CBPlayerController) == true)
-			{
-				FString CombinedMessageString = InChatMessageString + TEXT(" -> ") + JudgeResultString;
-				CBPlayerController->ClientRPCPrintChatMessageString(CombinedMessageString);
-				
-				int32 StrikeCount = FCString::Atoi(*JudgeResultString.Left(1));
-				JudgeGame(InChattingPlayerController, StrikeCount);
-			}
+			CBPS->IncreaseGuessCount();
+			UpdatePlayerInfoNotification(InChattingPlayerController);
 		}
+		
+		if (IsValid(CBGameState))
+		{
+			CBGameState->BroadcastChatResultMessage(InChatMessageString, JudgeResultString);
+		}
+
+		int32 StrikeCount = FCString::Atoi(*JudgeResultString.Left(1));
+		JudgeGame(InChattingPlayerController, StrikeCount);
 	}
 	else
 	{
-		for (TActorIterator<ACBPlayerController> It(GetWorld()); It; ++It)
+		if (IsValid(CBGameState))
 		{
-			ACBPlayerController* CBPlayerController = *It;
-			if (IsValid(CBPlayerController) == true)
-			{
-				FString CombinedMessageString = InChatMessageString + TEXT(" -> ") + GuideMessageString;
-				CBPlayerController->ClientRPCPrintChatMessageString(CombinedMessageString);
-			}
+			CBGameState->BroadcastChatResultMessage(InChatMessageString, GuideMessageString);
 		}
-	}
-}
-
-void ACBGameModeBase::IncreaseGuessCount(ACBPlayerController* InChattingPlayerController)
-{
-	ACBPlayerState* CBPS = InChattingPlayerController->GetPlayerState<ACBPlayerState>();
-	if (IsValid(CBPS) == true)
-	{
-		CBPS->CurrentGuessCount++;
 	}
 }
 
 void ACBGameModeBase::ResetGame()
 {
 	SecretNumberString = GenerateSecretNumber();
+	if (HasAuthority())
+	{
+		UE_LOG(LogTemp, Log, TEXT("SecretNumberString: %s"), *SecretNumberString);
+	}
 
 	for (const auto& CBPlayerController : AllPlayerControllers)
 	{
 		ACBPlayerState* CBPS = CBPlayerController->GetPlayerState<ACBPlayerState>();
-		if (IsValid(CBPS) == true)
+		if (IsValid(CBPS))
 		{
-			CBPS->CurrentGuessCount = 0;
+			CBPS->ResetGuessCount();
+			UpdatePlayerInfoNotification(CBPlayerController);
+			CBPlayerController->ClientRPCShowResultMessage(FText::GetEmpty());
 		}
+	}
+
+	if (IsValid(CBGameState))
+	{
+		CBGameState->ResetGameState();
 	}
 }
 
@@ -232,15 +243,17 @@ void ACBGameModeBase::JudgeGame(ACBPlayerController* InChattingPlayerController,
 	if (3 == InStrikeCount)
 	{
 		ACBPlayerState* CBPS = InChattingPlayerController->GetPlayerState<ACBPlayerState>();
-		for (const auto& CBPlayerController : AllPlayerControllers)
+		if (IsValid(CBPS))
 		{
-			if (IsValid(CBPS) == true)
-			{
-				FString CombinedMessageString = CBPS->PlayerNameString + TEXT(" has won the game.");
-				CBPlayerController->NotificationText = FText::FromString(CombinedMessageString);
+			FString ResultMessageString = CBPS->PlayerNameString + TEXT("이/가 승리했습니다.");
 
-				ResetGame();
+			if (IsValid(CBGameState))
+			{
+				CBGameState->FinishGame(ResultMessageString, CBPS->PlayerNameString, false);
 			}
+
+			BroadcastResultToPlayers(InChattingPlayerController, false);
+			StartResetTimer();
 		}
 	}
 	else
@@ -249,9 +262,9 @@ void ACBGameModeBase::JudgeGame(ACBPlayerController* InChattingPlayerController,
 		for (const auto& CBPlayerController : AllPlayerControllers)
 		{
 			ACBPlayerState* CBPS = CBPlayerController->GetPlayerState<ACBPlayerState>();
-			if (IsValid(CBPS) == true)
+			if (IsValid(CBPS))
 			{
-				if (CBPS->CurrentGuessCount < CBPS->MaxGuessCount)
+				if (CBPS->CanGuess())
 				{
 					bIsDraw = false;
 					break;
@@ -259,14 +272,58 @@ void ACBGameModeBase::JudgeGame(ACBPlayerController* InChattingPlayerController,
 			}
 		}
 
-		if (true == bIsDraw)
+		if (bIsDraw)
 		{
-			for (const auto& CBPlayerController : AllPlayerControllers)
-			{
-				CBPlayerController->NotificationText = FText::FromString(TEXT("Draw..."));
+			FString ResultMessageString = TEXT("무승부");
 
-				ResetGame();
+			if (IsValid(CBGameState))
+			{
+				CBGameState->FinishGame(ResultMessageString, TEXT(""), true);
 			}
+
+			BroadcastResultToPlayers(nullptr, true);
+			StartResetTimer();
 		}
+	}
+}
+
+void ACBGameModeBase::StartResetTimer()
+{
+	GetWorldTimerManager().ClearTimer(ResetTimerHandle);
+	GetWorldTimerManager().SetTimer(ResetTimerHandle, this, &ThisClass::ResetGame, ResetDelaySeconds, false);
+}
+
+void ACBGameModeBase::BroadcastResultToPlayers(ACBPlayerController* InWinnerPlayerController, bool bInIsDraw)
+{
+	for (const auto& CBPlayerController : AllPlayerControllers)
+	{
+		if (!IsValid(CBPlayerController))
+		{
+			continue;
+		}
+
+		FText ResultMessage = FText::FromString(TEXT("무승부"));
+		if (!bInIsDraw)
+		{
+			ResultMessage = CBPlayerController == InWinnerPlayerController
+				? FText::FromString(TEXT("승리"))
+				: FText::FromString(TEXT("패배"));
+		}
+
+		CBPlayerController->ClientRPCShowResultMessage(ResultMessage);
+	}
+}
+
+void ACBGameModeBase::UpdatePlayerInfoNotification(ACBPlayerController* InPlayerController)
+{
+	if (!IsValid(InPlayerController))
+	{
+		return;
+	}
+
+	ACBPlayerState* CBPS = InPlayerController->GetPlayerState<ACBPlayerState>();
+	if (IsValid(CBPS))
+	{
+		InPlayerController->ClientRPCShowNotificationMessage(FText::FromString(CBPS->GetPlayerInfoString()));
 	}
 }

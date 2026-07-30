@@ -21,7 +21,10 @@ public:
 	
 	FString GetPlayerInfoString();
 	
-	bool IsGuessNumber();
+	bool CanGuess();
+	
+	void IncreaseGuessCount();
+	void ResetGuessCount();
 	
 public:
 	UPROPERTY(Replicated)

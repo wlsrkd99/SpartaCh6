@@ -6,8 +6,11 @@
 #include "GameFramework/PlayerController.h"
 #include "CBPlayerController.generated.h"
 
-class UCBChatInput;
 class UUserWidget;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnResultMessageChanged, const FText&, InResultMessage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnNotificationMessageChanged, const FText&, InNotificationMessage);
+
 /**
  * 
  */
@@ -20,33 +23,37 @@ public:
 	ACBPlayerController();
 	
 	virtual void BeginPlay() override;
-	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 
 	void SetChatMessageString(const FString& InChatMessageString);
 	void PrintChatMessageString(const FString& InChatMessageString);
+	const FText& GetNotificationMessage() const;
 	
 	UFUNCTION(Client, Reliable)
 	void ClientRPCPrintChatMessageString(const FString& InChatMessageString);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCShowResultMessage(const FText& InResultMessage);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCShowNotificationMessage(const FText& InNotificationMessage);
+
 	UFUNCTION(Server, Reliable)
 	void ServerRPCPrintChatMessageString(const FString& InChatMessageString);
 	
+public:
+	UPROPERTY(BlueprintAssignable)
+	FOnResultMessageChanged OnResultMessageChanged;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnNotificationMessageChanged OnNotificationMessageChanged;
+
 protected:
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UCBChatInput> ChatInputWidgetClass;
+	TSubclassOf<UUserWidget> HUDWidgetClass;
 	
 	UPROPERTY()
-	TObjectPtr<UCBChatInput> ChatInputWidgetInstance;
-	
+	TObjectPtr<UUserWidget> HUDWidgetInstance;
+
 	FString ChatMessageString;
-	
-	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UUserWidget> NotificationTextWidgetClass;
-	
-	UPROPERTY()
-	TObjectPtr<UUserWidget> NotificationTextWidgetInstance;
-	
-public:
-	UPROPERTY(Replicated, BlueprintReadOnly)
-	FText NotificationText;
-	
+	FText NotificationMessage;
 };
