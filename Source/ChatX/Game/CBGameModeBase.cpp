@@ -71,41 +71,67 @@ FString ACBGameModeBase::GenerateSecretNumber()
 	return Result;
 }
 
-bool ACBGameModeBase::IsGuessNumberString(const FString& InNumberString)
+#pragma region Valid
+
+bool ACBGameModeBase::IsLengthValid(const FString& InGuessNumberString) const
 {
-	bool bCanPlay = false;
-
-	do {
-
-		if (InNumberString.Len() != 3)
-		{
-			break;
-		}
-
-		bool bIsUnique = true;
-		TSet<TCHAR> UniqueDigits;
-		for (TCHAR C : InNumberString)
-		{
-			if (FChar::IsDigit(C) == false || C == '0')
-			{
-				bIsUnique = false;
-				break;
-			}
-			
-			UniqueDigits.Add(C);
-		}
-
-		if (bIsUnique == false)
-		{
-			break;
-		}
-
-		bCanPlay = true;
-		
-	} while (false);	
-
-	return bCanPlay;
+	return InGuessNumberString.Len() == 3;
 }
+
+bool ACBGameModeBase::HasInvalidCharacter(const FString& InGuessNumberString) const
+{
+	for (TCHAR C : InGuessNumberString)
+	{
+		if (FChar::IsDigit(C) == false || C == '0')
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool ACBGameModeBase::HasDuplicateNumber(const FString& InGuessNumberString) const
+{
+	TSet<TCHAR> UniqueDigits;
+	for (TCHAR C : InGuessNumberString)
+	{
+		if (UniqueDigits.Contains(C) == true)
+		{
+			return true;
+		}
+
+		UniqueDigits.Add(C);
+	}
+
+	return false;
+}
+
+bool ACBGameModeBase::ValidateGuessNumberString(const FString& InGuessNumberString, FString& OutGuideMessageString) const
+{
+	if (IsLengthValid(InGuessNumberString) == false)
+	{
+		OutGuideMessageString = TEXT("세 자리 숫자를 입력해주세요.");
+		return false;
+	}
+
+	if (HasInvalidCharacter(InGuessNumberString) == true)
+	{
+		OutGuideMessageString = TEXT("1부터 9까지의 숫자만 입력해주세요.");
+		return false;
+	}
+
+	if (HasDuplicateNumber(InGuessNumberString) == true)
+	{
+		OutGuideMessageString = TEXT("중복되지 않는 숫자를 입력해주세요.");
+		return false;
+	}
+
+	OutGuideMessageString = TEXT("유효한 숫자입니다.");
+	return true;
+}
+
+#pragma endregion
 
 FString ACBGameModeBase::JudgeResult(const FString& InSecretNumberString, const FString& InGuessNumberString)
 {
@@ -137,9 +163,15 @@ FString ACBGameModeBase::JudgeResult(const FString& InSecretNumberString, const 
 
 void ACBGameModeBase::PrintChatMessageString(ACBPlayerController* InChattingPlayerController, const FString& InChatMessageString)
 {
-	int Index = InChatMessageString.Len() - 3;
-	FString GuessNumberString = InChatMessageString.RightChop(Index);
-	if (IsGuessNumberString(GuessNumberString) == true)
+	FString GuessNumberString = InChatMessageString;
+	int32 SeparatorIndex = INDEX_NONE;
+	if (InChatMessageString.FindChar(TEXT(':'), SeparatorIndex) == true)
+	{
+		GuessNumberString = InChatMessageString.Mid(SeparatorIndex + 1).TrimStartAndEnd();
+	}
+	
+	FString GuideMessageString;
+	if (ValidateGuessNumberString(GuessNumberString, GuideMessageString))
 	{
 		FString JudgeResultString = JudgeResult(SecretNumberString, GuessNumberString);
 		
@@ -165,7 +197,8 @@ void ACBGameModeBase::PrintChatMessageString(ACBPlayerController* InChattingPlay
 			ACBPlayerController* CBPlayerController = *It;
 			if (IsValid(CBPlayerController) == true)
 			{
-				CBPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
+				FString CombinedMessageString = InChatMessageString + TEXT(" -> ") + GuideMessageString;
+				CBPlayerController->ClientRPCPrintChatMessageString(CombinedMessageString);
 			}
 		}
 	}

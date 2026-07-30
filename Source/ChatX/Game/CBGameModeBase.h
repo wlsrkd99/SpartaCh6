@@ -23,7 +23,13 @@ public:
 	
 	FString GenerateSecretNumber();
 
-	bool IsGuessNumberString(const FString& InNumberString);
+#pragma region Valid
+	bool IsLengthValid(const FString& InGuessNumberString) const;
+	bool HasInvalidCharacter(const FString& InGuessNumberString) const;
+	bool HasDuplicateNumber(const FString& InGuessNumberString) const;
+	bool ValidateGuessNumberString(const FString& InGuessNumberString, FString& OutGuideMessageString) const;
+
+#pragma endregion 
 
 	FString JudgeResult(const FString& InSecretNumberString, const FString& InGuessNumberString);
 	
