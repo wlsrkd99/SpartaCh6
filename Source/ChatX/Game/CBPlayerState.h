@@ -21,6 +21,8 @@ public:
 	
 	FString GetPlayerInfoString();
 	
+	bool IsGuessNumber();
+	
 public:
 	UPROPERTY(Replicated)
 	FString PlayerNameString;

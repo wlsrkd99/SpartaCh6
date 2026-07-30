@@ -27,3 +27,8 @@ FString ACBPlayerState::GetPlayerInfoString()
 	FString PlayerInfoString = PlayerNameString + TEXT("(") + FString::FromInt(CurrentGuessCount) + TEXT("/") + FString::FromInt(MaxGuessCount) + TEXT(")");
 	return PlayerInfoString;
 }
+
+bool ACBPlayerState::IsGuessNumber()
+{
+	return CurrentGuessCount < MaxGuessCount;
+}

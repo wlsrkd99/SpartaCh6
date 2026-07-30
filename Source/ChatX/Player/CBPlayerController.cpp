@@ -59,39 +59,30 @@ void ACBPlayerController::SetChatMessageString(const FString& InChatMessageStrin
 	
 	if (IsLocalController() == true)
 	{
-		// ServerRPCPrintChatMessageString(InChatMessageString);
-
 		ACBPlayerState* CBPS = GetPlayerState<ACBPlayerState>();
 		if (IsValid(CBPS) == true)
 		{
-			//FString CombinedMessageString = CBPS->PlayerNameString + TEXT(": ") + InChatMessageString;
-			FString CombinedMessageString = CBPS->GetPlayerInfoString() + TEXT(": ") + InChatMessageString;
-			
-			ServerRPCPrintChatMessageString(CombinedMessageString);
+			if (CBPS->IsGuessNumber() == true)
+			{
+				FString CombinedMessageString = CBPS->GetPlayerInfoString() + TEXT(": ") + InChatMessageString;
+				ServerRPCPrintChatMessageString(CombinedMessageString);
+			}
+			else
+			{
+				PrintChatMessageString(TEXT("더이상 입력이 불가능합니다"));
+			}
 		}
+		
 	}
 }
 
 void ACBPlayerController::PrintChatMessageString(const FString& InChatMessageString)
 {
-	//FString NetModeString = ChatXFunctionLibrary::GetNetModeString(this);
-	//FString CombinedMessageString = FString::Printf(TEXT("%s: %s"), *NetModeString, *InChatMessageString);
-	//ChatXFunctionLibrary::MyPrintString(this, CombinedMessageString, 10.f);
-
 	ChatXFunctionLibrary::MyPrintString(this, InChatMessageString, 10.f);
 }
 
 void ACBPlayerController::ServerRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
 {
-	// for (TActorIterator<ACBPlayerController> It(GetWorld()); It; ++It)
-	// {
-	// 	ACBPlayerController* CBPlayerController = *It;
-	// 	if (IsValid(CBPlayerController) == true)
-	// 	{
-	// 		CBPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
-	// 	}
-	// }
-	
 	AGameModeBase* GM = UGameplayStatics::GetGameMode(this);
 	if (IsValid(GM) == true)
 	{
