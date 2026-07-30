@@ -4,19 +4,19 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
-#include "CXGameModeBase.generated.h"
+#include "CBGameModeBase.generated.h"
 
-class ACXPlayerController;
+class ACBPlayerController;
 /**
  * 
  */
 UCLASS()
-class CHATX_API ACXGameModeBase : public AGameModeBase
+class CHATX_API ACBGameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
 
 public:
-	ACXGameModeBase();
+	ACBGameModeBase();
 
 	virtual void OnPostLogin(AController* NewPlayer) override;
 	virtual void BeginPlay() override;
@@ -27,17 +27,17 @@ public:
 
 	FString JudgeResult(const FString& InSecretNumberString, const FString& InGuessNumberString);
 	
-	void PrintChatMessageString(ACXPlayerController* InChattingPlayerController, const FString& InChatMessageString);
+	void PrintChatMessageString(ACBPlayerController* InChattingPlayerController, const FString& InChatMessageString);
 
-	void IncreaseGuessCount(ACXPlayerController* InChattingPlayerController);
+	void IncreaseGuessCount(ACBPlayerController* InChattingPlayerController);
 	
 	void ResetGame();
 
-	void JudgeGame(ACXPlayerController* InChattingPlayerController, int InStrikeCount);
+	void JudgeGame(ACBPlayerController* InChattingPlayerController, int InStrikeCount);
 	
 protected:
 	FString SecretNumberString;
 
-	TArray<TObjectPtr<ACXPlayerController>> AllPlayerControllers;
+	TArray<TObjectPtr<ACBPlayerController>> AllPlayerControllers;
 	
 };

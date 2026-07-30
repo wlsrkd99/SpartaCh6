@@ -4,13 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameStateBase.h"
-#include "CXGameStateBase.generated.h"
+#include "CBGameStateBase.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class CHATX_API ACXGameStateBase : public AGameStateBase
+class CHATX_API ACBGameStateBase : public AGameStateBase
 {
 	GENERATED_BODY()
 	

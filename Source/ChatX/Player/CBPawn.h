@@ -4,10 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
-#include "CXPawn.generated.h"
+#include "CBPawn.generated.h"
 
 UCLASS()
-class CHATX_API ACXPawn : public APawn
+class CHATX_API ACBPawn : public APawn
 {
 	GENERATED_BODY()
 

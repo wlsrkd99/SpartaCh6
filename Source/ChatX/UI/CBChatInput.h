@@ -4,14 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "CXChatInput.generated.h"
+#include "CBChatInput.generated.h"
 
 class UEditableText;
 /**
  * 
  */
 UCLASS()
-class CHATX_API UCXChatInput : public UUserWidget
+class CHATX_API UCBChatInput : public UUserWidget
 {
 	GENERATED_BODY()
 	

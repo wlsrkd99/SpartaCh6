@@ -1,23 +1,23 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "CXGameStateBase.h"
+#include "CBGameStateBase.h"
 
 #include "Kismet/GameplayStatics.h"
-#include "Player/CXPlayerController.h"
+#include "Player/CBPlayerController.h"
 
-void ACXGameStateBase::MulticastRPCBroadcastLoginMessage_Implementation(const FString& InNameString)
+void ACBGameStateBase::MulticastRPCBroadcastLoginMessage_Implementation(const FString& InNameString)
 {
 	if (HasAuthority() == false)
 	{
 		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (IsValid(PC) == true)
 		{
-			ACXPlayerController* CXPC = Cast<ACXPlayerController>(PC);
-			if (IsValid(CXPC) == true)
+			ACBPlayerController* CBPC = Cast<ACBPlayerController>(PC);
+			if (IsValid(CBPC) == true)
 			{
 				FString NotificationString = InNameString + TEXT(" has joined the game.");
-				CXPC->PrintChatMessageString(NotificationString);
+				CBPC->PrintChatMessageString(NotificationString);
 			}
 		}
 	}

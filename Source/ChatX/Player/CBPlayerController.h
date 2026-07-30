@@ -4,20 +4,20 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "CXPlayerController.generated.h"
+#include "CBPlayerController.generated.h"
 
-class UCXChatInput;
+class UCBChatInput;
 class UUserWidget;
 /**
  * 
  */
 UCLASS()
-class CHATX_API ACXPlayerController : public APlayerController
+class CHATX_API ACBPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	
 public:
-	ACXPlayerController();
+	ACBPlayerController();
 	
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
@@ -32,10 +32,10 @@ public:
 	
 protected:
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UCXChatInput> ChatInputWidgetClass;
+	TSubclassOf<UCBChatInput> ChatInputWidgetClass;
 	
 	UPROPERTY()
-	TObjectPtr<UCXChatInput> ChatInputWidgetInstance;
+	TObjectPtr<UCBChatInput> ChatInputWidgetInstance;
 	
 	FString ChatMessageString;
 	

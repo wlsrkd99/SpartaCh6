@@ -4,18 +4,18 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
-#include "CXPlayerState.generated.h"
+#include "CBPlayerState.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class CHATX_API ACXPlayerState : public APlayerState
+class CHATX_API ACBPlayerState : public APlayerState
 {
 	GENERATED_BODY()
 	
 public:
-	ACXPlayerState();
+	ACBPlayerState();
 	
 	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	

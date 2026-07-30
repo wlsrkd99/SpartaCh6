@@ -1,11 +1,11 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "CXPlayerState.h"
+#include "CBPlayerState.h"
 
 #include "Net/UnrealNetwork.h"
 
-ACXPlayerState::ACXPlayerState()
+ACBPlayerState::ACBPlayerState()
 	: PlayerNameString(TEXT("None"))
 	, CurrentGuessCount(0)
 	, MaxGuessCount(3)
@@ -13,7 +13,7 @@ ACXPlayerState::ACXPlayerState()
 	bReplicates = true;
 }
 
-void ACXPlayerState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+void ACBPlayerState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
@@ -22,7 +22,7 @@ void ACXPlayerState::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>&
 	DOREPLIFETIME(ThisClass, MaxGuessCount);
 }
 
-FString ACXPlayerState::GetPlayerInfoString()
+FString ACBPlayerState::GetPlayerInfoString()
 {
 	FString PlayerInfoString = PlayerNameString + TEXT("(") + FString::FromInt(CurrentGuessCount) + TEXT("/") + FString::FromInt(MaxGuessCount) + TEXT(")");
 	return PlayerInfoString;

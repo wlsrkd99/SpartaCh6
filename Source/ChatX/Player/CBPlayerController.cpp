@@ -1,21 +1,21 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "CXPlayerController.h"
+#include "CBPlayerController.h"
 
 #include "ChatX.h"
-#include "Game/CXGameModeBase.h"
-#include "Game/CXPlayerState.h"
+#include "Game/CBGameModeBase.h"
+#include "Game/CBPlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
-#include "UI/CXChatInput.h"
+#include "UI/CBChatInput.h"
 
-ACXPlayerController::ACXPlayerController()
+ACBPlayerController::ACBPlayerController()
 {
 	bReplicates = true;
 }
 
-void ACXPlayerController::BeginPlay()
+void ACBPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 	
@@ -29,7 +29,7 @@ void ACXPlayerController::BeginPlay()
 
 	if (IsValid(ChatInputWidgetClass) == true)
 	{
-		ChatInputWidgetInstance = CreateWidget<UCXChatInput>(this, ChatInputWidgetClass);
+		ChatInputWidgetInstance = CreateWidget<UCBChatInput>(this, ChatInputWidgetClass);
 		if (IsValid(ChatInputWidgetInstance) == true)
 		{
 			ChatInputWidgetInstance->AddToViewport();
@@ -46,14 +46,14 @@ void ACXPlayerController::BeginPlay()
 	}
 }
 
-void ACXPlayerController::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+void ACBPlayerController::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(ThisClass, NotificationText);
 }
 
-void ACXPlayerController::SetChatMessageString(const FString& InChatMessageString)
+void ACBPlayerController::SetChatMessageString(const FString& InChatMessageString)
 {
 	ChatMessageString = InChatMessageString;
 	
@@ -61,18 +61,18 @@ void ACXPlayerController::SetChatMessageString(const FString& InChatMessageStrin
 	{
 		// ServerRPCPrintChatMessageString(InChatMessageString);
 
-		ACXPlayerState* CXPS = GetPlayerState<ACXPlayerState>();
-		if (IsValid(CXPS) == true)
+		ACBPlayerState* CBPS = GetPlayerState<ACBPlayerState>();
+		if (IsValid(CBPS) == true)
 		{
-			//FString CombinedMessageString = CXPS->PlayerNameString + TEXT(": ") + InChatMessageString;
-			FString CombinedMessageString = CXPS->GetPlayerInfoString() + TEXT(": ") + InChatMessageString;
+			//FString CombinedMessageString = CBPS->PlayerNameString + TEXT(": ") + InChatMessageString;
+			FString CombinedMessageString = CBPS->GetPlayerInfoString() + TEXT(": ") + InChatMessageString;
 			
 			ServerRPCPrintChatMessageString(CombinedMessageString);
 		}
 	}
 }
 
-void ACXPlayerController::PrintChatMessageString(const FString& InChatMessageString)
+void ACBPlayerController::PrintChatMessageString(const FString& InChatMessageString)
 {
 	//FString NetModeString = ChatXFunctionLibrary::GetNetModeString(this);
 	//FString CombinedMessageString = FString::Printf(TEXT("%s: %s"), *NetModeString, *InChatMessageString);
@@ -81,29 +81,29 @@ void ACXPlayerController::PrintChatMessageString(const FString& InChatMessageStr
 	ChatXFunctionLibrary::MyPrintString(this, InChatMessageString, 10.f);
 }
 
-void ACXPlayerController::ServerRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
+void ACBPlayerController::ServerRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
 {
-	// for (TActorIterator<ACXPlayerController> It(GetWorld()); It; ++It)
+	// for (TActorIterator<ACBPlayerController> It(GetWorld()); It; ++It)
 	// {
-	// 	ACXPlayerController* CXPlayerController = *It;
-	// 	if (IsValid(CXPlayerController) == true)
+	// 	ACBPlayerController* CBPlayerController = *It;
+	// 	if (IsValid(CBPlayerController) == true)
 	// 	{
-	// 		CXPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
+	// 		CBPlayerController->ClientRPCPrintChatMessageString(InChatMessageString);
 	// 	}
 	// }
 	
 	AGameModeBase* GM = UGameplayStatics::GetGameMode(this);
 	if (IsValid(GM) == true)
 	{
-		ACXGameModeBase* CXGM = Cast<ACXGameModeBase>(GM);
-		if (IsValid(CXGM) == true)
+		ACBGameModeBase* CBGM = Cast<ACBGameModeBase>(GM);
+		if (IsValid(CBGM) == true)
 		{
-			CXGM->PrintChatMessageString(this, InChatMessageString);
+			CBGM->PrintChatMessageString(this, InChatMessageString);
 		}
 	}
 }
 
-void ACXPlayerController::ClientRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
+void ACBPlayerController::ClientRPCPrintChatMessageString_Implementation(const FString& InChatMessageString)
 {
 	PrintChatMessageString(InChatMessageString);
 }

@@ -1,12 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "CXChatInput.h"
+#include "CBChatInput.h"
 
 #include "Components/EditableText.h"
-#include "Player/CXPlayerController.h"
+#include "Player/CBPlayerController.h"
 
-void UCXChatInput::NativeConstruct()
+void UCBChatInput::NativeConstruct()
 {
 	Super::NativeConstruct();
 
@@ -16,7 +16,7 @@ void UCXChatInput::NativeConstruct()
 	}	
 }
 
-void UCXChatInput::NativeDestruct()
+void UCBChatInput::NativeDestruct()
 {
 	Super::NativeDestruct();
 
@@ -26,17 +26,17 @@ void UCXChatInput::NativeDestruct()
 	}
 }
 
-void UCXChatInput::OnChatInputTextCommitted(const FText& Text, ETextCommit::Type CommitMethod)
+void UCBChatInput::OnChatInputTextCommitted(const FText& Text, ETextCommit::Type CommitMethod)
 {
 	if (CommitMethod == ETextCommit::OnEnter)
 	{
 		APlayerController* OwningPlayerController = GetOwningPlayer();
 		if (IsValid(OwningPlayerController) == true)
 		{
-			ACXPlayerController* OwningCXPlayerController = Cast<ACXPlayerController>(OwningPlayerController);
-			if (IsValid(OwningCXPlayerController) == true)
+			ACBPlayerController* OwningCBPlayerController = Cast<ACBPlayerController>(OwningPlayerController);
+			if (IsValid(OwningCBPlayerController) == true)
 			{
-				OwningCXPlayerController->SetChatMessageString(Text.ToString());
+				OwningCBPlayerController->SetChatMessageString(Text.ToString());
 
 				EditableText_ChatInput->SetText(FText());
 			}
