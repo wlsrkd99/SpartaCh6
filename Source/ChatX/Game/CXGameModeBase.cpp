@@ -8,6 +8,13 @@
 #include "EngineUtils.h"
 #include "Player/CXPlayerController.h"
 
+ACXGameModeBase::ACXGameModeBase()
+{
+	GameStateClass = ACXGameStateBase::StaticClass();
+	PlayerControllerClass = ACXPlayerController::StaticClass();
+	PlayerStateClass = ACXPlayerState::StaticClass();
+}
+
 void ACXGameModeBase::OnPostLogin(AController* NewPlayer)
 {
 	Super::OnPostLogin(NewPlayer);
@@ -19,10 +26,13 @@ void ACXGameModeBase::OnPostLogin(AController* NewPlayer)
 		AllPlayerControllers.Add(CXPlayerController);
 
 		ACXPlayerState* CXPS = CXPlayerController->GetPlayerState<ACXPlayerState>();
-		if (IsValid(CXPS) == true)
+		if (IsValid(CXPS) == false)
 		{
-			CXPS->PlayerNameString = TEXT("Player") + FString::FromInt(AllPlayerControllers.Num());
+			UE_LOG(LogTemp, Warning, TEXT("OnPostLogin failed: %s does not have a CXPlayerState."), *GetNameSafe(CXPlayerController));
+			return;
 		}
+
+		CXPS->PlayerNameString = TEXT("Player") + FString::FromInt(AllPlayerControllers.Num());
 
 		ACXGameStateBase* CXGameStateBase =  GetGameState<ACXGameStateBase>();
 		if (IsValid(CXGameStateBase) == true)

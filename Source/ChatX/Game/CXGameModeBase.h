@@ -16,6 +16,8 @@ class CHATX_API ACXGameModeBase : public AGameModeBase
 	GENERATED_BODY()
 
 public:
+	ACXGameModeBase();
+
 	virtual void OnPostLogin(AController* NewPlayer) override;
 	virtual void BeginPlay() override;
 	
