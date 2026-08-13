@@ -13,6 +13,7 @@ ACBGameStateBase::ACBGameStateBase()
 	State = ECBGameStatus::Waiting;
 	bIsDraw = false;
 	CurrentRound = 1;
+	RemainingTurnTime = 0;
 }
 
 void ACBGameStateBase::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
@@ -24,6 +25,12 @@ void ACBGameStateBase::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty
 	DOREPLIFETIME(ThisClass, ResultMessageString);
 	DOREPLIFETIME(ThisClass, bIsDraw);
 	DOREPLIFETIME(ThisClass, CurrentRound);
+	DOREPLIFETIME(ThisClass, RemainingTurnTime);
+}
+
+void ACBGameStateBase::OnRep_RemainingTurnTime()
+{
+	OnRemainingTurnTimeChanged.Broadcast(RemainingTurnTime);
 }
 
 void ACBGameStateBase::MulticastRPCBroadcastLoginMessage_Implementation(const FString& InNameString)
@@ -109,4 +116,15 @@ void ACBGameStateBase::SetWinnerNameString(const FString& InWinnerNameString)
 void ACBGameStateBase::SetIsDraw(bool bInIsDraw)
 {
 	bIsDraw = bInIsDraw;
+}
+
+void ACBGameStateBase::SetRemainingTurnTime(int32 InRemainingTurnTime)
+{
+	RemainingTurnTime = FMath::Max(0, InRemainingTurnTime);
+	OnRemainingTurnTimeChanged.Broadcast(RemainingTurnTime);
+}
+
+int32 ACBGameStateBase::GetRemainingTurnTime() const
+{
+	return RemainingTurnTime;
 }

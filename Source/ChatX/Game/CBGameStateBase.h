@@ -6,6 +6,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "CBGameStateBase.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRemainingTurnTimeChanged, int32, InRemainingTurnTime);
+
 UENUM(BlueprintType)
 enum class ECBGameStatus : uint8
 {
@@ -42,8 +44,17 @@ public:
 	void SetResultMessageString(const FString& InResultMessageString);
 	void SetWinnerNameString(const FString& InWinnerNameString);
 	void SetIsDraw(bool bInIsDraw);
+	void SetRemainingTurnTime(int32 InRemainingTurnTime);
+	int32 GetRemainingTurnTime() const;
+
+public:
+	UPROPERTY(BlueprintAssignable)
+	FOnRemainingTurnTimeChanged OnRemainingTurnTimeChanged;
 	
 private:
+	UFUNCTION()
+	void OnRep_RemainingTurnTime();
+
 	UPROPERTY(Replicated)
 	ECBGameStatus State = ECBGameStatus::Waiting;
 
@@ -58,4 +69,7 @@ private:
 
 	UPROPERTY(Replicated)
 	int32 CurrentRound;
+
+	UPROPERTY(ReplicatedUsing = OnRep_RemainingTurnTime)
+	int32 RemainingTurnTime;
 };

@@ -43,6 +43,12 @@ protected:
 	void StartResetTimer();
 	void BroadcastResultToPlayers(ACBPlayerController* InWinnerPlayerController, bool bInIsDraw);
 	void UpdatePlayerInfoNotification(ACBPlayerController* InPlayerController);
+	ACBPlayerController* GetCurrentTurnPlayerController() const;
+	bool IsCurrentTurnPlayer(ACBPlayerController* InPlayerController) const;
+	bool IsDrawGame() const;
+	void FinishDrawGame();
+	void StartNextTurn();
+	void AdvanceTurn();
 
 	FString SecretNumberString;
 
@@ -55,5 +61,21 @@ protected:
 	FTimerHandle ResetTimerHandle;
 
 	TArray<TObjectPtr<ACBPlayerController>> AllPlayerControllers;
+	int32 CurrentTurnPlayerIndex = 0;
+	bool bCurrentTurnHasGuess = false;
+	
+#pragma region Timer
+
+	void StartTurnTimer();
+	void StopTurnTimer();
+	void TickTurnTimer();
+	bool IsTurnTimeExpired() const;
+
+	UPROPERTY(EditDefaultsOnly)
+	int32 TurnTimeLimitSeconds = 10;
+
+	FTimerHandle TurnTimerHandle;
+	
+#pragma endregion 
 	
 };

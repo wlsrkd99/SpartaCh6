@@ -15,12 +15,10 @@ class CHATX_API UCBChatInput : public UUserWidget
 {
 	GENERATED_BODY()
 	
-public:
+protected:
 	virtual void NativeConstruct() override;
-
 	virtual void NativeDestruct() override;
 	
-protected:
 	UFUNCTION()
 	void OnChatInputTextCommitted(const FText& Text, ETextCommit::Type CommitMethod);
 	

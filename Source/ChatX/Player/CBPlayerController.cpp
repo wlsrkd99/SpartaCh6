@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "ChatX.h"
 #include "Game/CBGameModeBase.h"
+#include "Game/CBGameStateBase.h"
 #include "Game/CBPlayerState.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -42,6 +43,13 @@ void ACBPlayerController::SetChatMessageString(const FString& InChatMessageStrin
 	
 	if (IsLocalController())
 	{
+		ACBGameStateBase* CBGameState = GetWorld() != nullptr ? GetWorld()->GetGameState<ACBGameStateBase>() : nullptr;
+		if (IsValid(CBGameState) && CBGameState->GetRemainingTurnTime() <= 0)
+		{
+			PrintChatMessageString(TEXT("더 이상 입력할 수 없습니다."));
+			return;
+		}
+
 		ACBPlayerState* CBPS = GetPlayerState<ACBPlayerState>();
 		if (IsValid(CBPS))
 		{
